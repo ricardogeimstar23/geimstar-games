@@ -1,0 +1,898 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SPACE BALL | GEIMSTAR</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  background:#070710;
+  color:white;
+  font-family:Inter,sans-serif;
+  min-height:100vh;
+}
+
+button {font-family:inherit;cursor:pointer;}
+
+header {
+  height:65px;
+  padding:0 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #ffffff12;
+  background:#080811;
+}
+
+.logo {
+  font-family:Orbitron,sans-serif;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 0 15px #a855ff;
+}
+
+.back {
+  color:#c9c5d8;
+  text-decoration:none;
+  font-size:12px;
+  border:1px solid #ffffff20;
+  padding:9px 13px;
+  border-radius:8px;
+}
+
+.intro {
+  text-align:center;
+  padding:24px 15px 17px;
+}
+
+.intro small {
+  color:#ae79ff;
+  font-size:10px;
+  letter-spacing:4px;
+  font-weight:800;
+}
+
+.intro h1 {
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(28px,7vw,47px);
+  letter-spacing:3px;
+  margin-top:8px;
+  text-shadow:0 0 15px #984bff,0 0 40px #7131c9;
+}
+
+.intro p {
+  color:#9995ad;
+  font-size:12px;
+  margin-top:9px;
+}
+
+.game-wrapper {
+  width:min(92%,540px);
+  margin:auto;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-bottom:10px;
+}
+
+.stat {
+  background:#121221;
+  border:1px solid #ffffff12;
+  border-radius:10px;
+  padding:11px 5px;
+  text-align:center;
+}
+
+.stat span {
+  display:block;
+  color:#89859e;
+  font-size:9px;
+  letter-spacing:1px;
+  margin-bottom:5px;
+}
+
+.stat strong {
+  font-family:Orbitron,sans-serif;
+  font-size:16px;
+}
+
+.canvas-box {
+  position:relative;
+  width:100%;
+  aspect-ratio:4/5;
+  max-height:590px;
+  border:1px solid #9452ff70;
+  border-radius:15px;
+  overflow:hidden;
+  background:#080a1a;
+  box-shadow:0 0 25px #782cff20;
+}
+
+canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+}
+
+.overlay {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:17px;
+  background:#070714c9;
+  backdrop-filter:blur(7px);
+  z-index:3;
+}
+
+.overlay.hidden {display:none;}
+
+.panel {
+  width:100%;
+  max-width:310px;
+  text-align:center;
+  padding:23px 17px;
+  background:linear-gradient(145deg,#1a1430,#0e1020);
+  border:1px solid #9a59ff70;
+  border-radius:16px;
+  box-shadow:0 0 40px #7b35ff22;
+}
+
+.ball-icon {
+  width:65px;
+  height:65px;
+  margin:0 auto 15px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#fff,#b9a1ff 12%,#873dff 42%,#28105d 75%);
+  box-shadow:0 0 20px #a45aff,0 0 50px #7b35ff80;
+  animation:float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {transform:translateY(-7px);}
+}
+
+.panel h2 {
+  font-family:Orbitron,sans-serif;
+  font-size:19px;
+  margin-bottom:10px;
+}
+
+.panel p {
+  color:#aaa5bd;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.instructions {
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:15px 0;
+}
+
+.instruction {
+  flex:1;
+  padding:9px 4px;
+  background:#ffffff0b;
+  border-radius:9px;
+  font-size:9px;
+  color:#c8c1dc;
+}
+
+.instruction b {
+  display:block;
+  font-size:17px;
+  margin-bottom:5px;
+}
+
+.main-btn {
+  width:100%;
+  border:none;
+  border-radius:9px;
+  padding:13px;
+  color:white;
+  font-weight:800;
+  font-size:11px;
+  letter-spacing:1px;
+  background:linear-gradient(100deg,#7738e8,#a44cff);
+  box-shadow:0 0 20px #873dff55;
+}
+
+.secondary-btn {
+  width:100%;
+  border:1px solid #a855ff60;
+  border-radius:9px;
+  padding:12px;
+  color:#d9c2ff;
+  background:#ffffff08;
+  font-weight:700;
+  font-size:11px;
+  margin-top:9px;
+}
+
+.controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:12px;
+}
+
+.control-btn {
+  padding:14px;
+  border:1px solid #ffffff18;
+  border-radius:10px;
+  background:#151426;
+  color:white;
+  font-size:20px;
+  touch-action:none;
+  user-select:none;
+}
+
+.control-btn:active {
+  background:#6e35b7;
+}
+
+.motion-btn {
+  width:100%;
+  margin-top:10px;
+  border:1px solid #9a59ff70;
+  border-radius:10px;
+  padding:12px;
+  color:#d9c2ff;
+  background:#171126;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
+.motion-btn.active {
+  background:#44236e;
+  color:white;
+  border-color:#bd8aff;
+  box-shadow:0 0 15px #873dff30;
+}
+
+.save-info {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px;
+  margin-top:12px;
+  background:#11111e;
+  border:1px solid #ffffff10;
+  border-radius:9px;
+  font-size:10px;
+  color:#918ca5;
+}
+
+.save-info b {color:#d6b5ff;}
+
+.help {
+  text-align:center;
+  color:#858198;
+  font-size:11px;
+  margin:13px 0 28px;
+  line-height:1.6;
+}
+
+footer {
+  text-align:center;
+  border-top:1px solid #ffffff10;
+  padding:23px;
+  font-size:10px;
+  color:#686478;
+  letter-spacing:2px;
+}
+
+footer b {
+  color:#b078ff;
+  font-family:Orbitron,sans-serif;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GEIMSTAR</div>
+  <a class="back" href="index.html">← INICIO</a>
+</header>
+
+<section class="intro">
+  <small>GEIMSTAR ARCADE</small>
+  <h1>SPACE BALL</h1>
+  <p>Esquiva. Sobrevive. Consigue el récord.</p>
+</section>
+
+<main class="game-wrapper">
+
+  <section class="stats">
+    <div class="stat">
+      <span>PUNTOS</span>
+      <strong id="score">0</strong>
+    </div>
+    <div class="stat">
+      <span>RÉCORD</span>
+      <strong id="record">0</strong>
+    </div>
+    <div class="stat">
+      <span>NIVEL</span>
+      <strong id="level">1</strong>
+    </div>
+  </section>
+
+  <div class="canvas-box">
+    <canvas id="game"></canvas>
+
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <div class="ball-icon"></div>
+        <h2 id="panelTitle">SPACE BALL</h2>
+        <p id="panelText">
+          Inclina tu celular para mover la esfera.
+          Esquiva meteoritos y recoge estrellas.
+        </p>
+
+        <div class="instructions">
+          <div class="instruction">
+            <b>↔</b>
+            INCLINA
+          </div>
+          <div class="instruction">
+            <b>◀ ▶</b>
+            BOTONES
+          </div>
+        </div>
+
+        <button class="main-btn" id="startBtn">
+          COMENZAR PARTIDA
+        </button>
+
+        <button class="secondary-btn" id="menuMotion">
+          ACTIVAR MOVIMIENTO DEL CELULAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="control-btn" id="leftBtn">◀</button>
+    <button class="control-btn" id="rightBtn">▶</button>
+  </div>
+
+  <button class="motion-btn" id="motionBtn">
+    ACTIVAR CONTROL POR MOVIMIENTO
+  </button>
+
+  <div class="save-info">
+    <span>MEJOR NIVEL: <b id="bestLevel">1</b></span>
+    <span>PARTIDAS: <b id="games">0</b></span>
+  </div>
+
+  <p class="help">
+    Inclina tu celular o mantén presionados los botones.<br>
+    Los meteoritos se vuelven más rápidos en cada nivel.
+  </p>
+
+</main>
+
+<footer>
+  POWERED BY <b>GEIMSTAR</b> · SPACE BALL
+</footer>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+const W = 400;
+const H = 500;
+
+canvas.width = W;
+canvas.height = H;
+
+let saved = {
+  record: 0,
+  bestLevel: 1,
+  games: 0
+};
+
+try {
+  const data = JSON.parse(localStorage.getItem("geimstarSpaceBall"));
+  if (data) {
+    saved.record = Number(data.record) || 0;
+    saved.bestLevel = Number(data.bestLevel) || 1;
+    saved.games = Number(data.games) || 0;
+  }
+} catch(e) {}
+
+function saveProgress() {
+  try {
+    localStorage.setItem("geimstarSpaceBall", JSON.stringify(saved));
+  } catch(e) {}
+  updateUI();
+}
+
+function updateUI() {
+  $("record").textContent = saved.record;
+  $("bestLevel").textContent = saved.bestLevel;
+  $("games").textContent = saved.games;
+}
+
+updateUI();
+
+let player;
+let meteors = [];
+let stars = [];
+let particles = [];
+let backgroundStars = [];
+
+let score = 0;
+let level = 1;
+let running = false;
+let animationId = null;
+let lastTime = 0;
+let meteorTimer = 0;
+let starTimer = 0;
+
+let keys = {left:false,right:false};
+
+let motionEnabled = false;
+let tiltValue = 0;
+let tiltCenter = 0;
+
+for(let i=0;i<85;i++){
+  backgroundStars.push({
+    x:Math.random()*W,
+    y:Math.random()*H,
+    size:Math.random()*1.5+.4,
+    speed:Math.random()*35+15,
+    alpha:Math.random()*.6+.2
+  });
+}
+
+function circle(x,y,r,color,glow=0){
+  ctx.save();
+  ctx.shadowBlur=glow;
+  ctx.shadowColor=color;
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function background(dt){
+  ctx.fillStyle="#080a1a";
+  ctx.fillRect(0,0,W,H);
+
+  const g=ctx.createRadialGradient(200,250,10,200,250,350);
+  g.addColorStop(0,"#17103a");
+  g.addColorStop(1,"#080a1a");
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  backgroundStars.forEach(s=>{
+    s.y+=s.speed*dt;
+    if(s.y>H){
+      s.y=0;
+      s.x=Math.random()*W;
+    }
+    ctx.globalAlpha=s.alpha;
+    circle(s.x,s.y,s.size,"#c5b8ff",4);
+  });
+
+  ctx.globalAlpha=1;
+}
+
+function drawPlayer(){
+  const x=player.x;
+  const y=player.y;
+
+  const aura=ctx.createRadialGradient(x,y,2,x,y,42);
+  aura.addColorStop(0,"#b87aff70");
+  aura.addColorStop(1,"#813cff00");
+
+  ctx.fillStyle=aura;
+  ctx.beginPath();
+  ctx.arc(x,y,42,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.shadowColor="#a45aff";
+  ctx.shadowBlur=24;
+
+  const ball=ctx.createRadialGradient(x-5,y-6,1,x,y,17);
+  ball.addColorStop(0,"#fff");
+  ball.addColorStop(.18,"#d9c4ff");
+  ball.addColorStop(.5,"#a34cff");
+  ball.addColorStop(1,"#391080");
+
+  ctx.fillStyle=ball;
+  ctx.beginPath();
+  ctx.arc(x,y,13,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  circle(x-4,y-5,2,"#fff",8);
+}
+
+function drawMeteor(m){
+  ctx.save();
+  ctx.translate(m.x,m.y);
+  ctx.rotate(m.rotation);
+
+  ctx.shadowColor="#ff6d65";
+  ctx.shadowBlur=16;
+
+  const g=ctx.createRadialGradient(-4,-5,1,0,0,m.radius);
+  g.addColorStop(0,"#ffd4a2");
+  g.addColorStop(.4,"#ef765d");
+  g.addColorStop(1,"#742b42");
+
+  ctx.fillStyle=g;
+  ctx.beginPath();
+
+  for(let i=0;i<9;i++){
+    const a=i*Math.PI*2/9;
+    const r=m.radius*(i%2===0?1:.8);
+    const x=Math.cos(a)*r;
+    const y=Math.sin(a)*r;
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStar(s){
+  ctx.save();
+  ctx.translate(s.x,s.y);
+  ctx.rotate(s.rotation);
+  ctx.shadowColor="#ffe58a";
+  ctx.shadowBlur=18;
+  ctx.fillStyle="#ffe58a";
+  ctx.beginPath();
+
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5-Math.PI/2;
+    const r=i%2===0?10:4;
+    const x=Math.cos(a)*r;
+    const y=Math.sin(a)*r;
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function addParticles(x,y,color){
+  for(let i=0;i<9;i++){
+    particles.push({
+      x,y,
+      vx:(Math.random()-.5)*160,
+      vy:(Math.random()-.5)*160,
+      life:.5,
+      color
+    });
+  }
+}
+
+function updateParticles(dt){
+  particles.forEach(p=>{
+    p.x+=p.vx*dt;
+    p.y+=p.vy*dt;
+    p.life-=dt;
+  });
+
+  particles=particles.filter(p=>p.life>0);
+
+  particles.forEach(p=>{
+    ctx.globalAlpha=Math.max(0,p.life*2);
+    circle(p.x,p.y,3,p.color,8);
+  });
+
+  ctx.globalAlpha=1;
+}
+
+function resetGame(){
+  player={x:W/2,y:H-65,radius:13,speed:270};
+
+  meteors=[];
+  stars=[];
+  particles=[];
+
+  score=0;
+  level=1;
+  meteorTimer=0;
+  starTimer=0;
+
+  updateStats();
+}
+
+function updateStats(){
+  $("score").textContent=score;
+  $("level").textContent=level;
+}
+
+function spawnMeteor(){
+  const r=12+Math.random()*9;
+
+  meteors.push({
+    x:r+Math.random()*(W-r*2),
+    y:-30,
+    radius:r,
+    speed:150+level*22+Math.random()*45,
+    rotation:Math.random()*6
+  });
+}
+
+function spawnStar(){
+  stars.push({
+    x:25+Math.random()*(W-50),
+    y:-20,
+    speed:125+level*12,
+    rotation:0
+  });
+}
+
+function gameOver(){
+  running=false;
+  cancelAnimationFrame(animationId);
+
+  const newRecord=score>saved.record;
+
+  saved.record=Math.max(saved.record,score);
+  saved.bestLevel=Math.max(saved.bestLevel,level);
+
+  saveProgress();
+
+  $("panelTitle").textContent=
+    newRecord?"¡NUEVO RÉCORD!":"FIN DE LA PARTIDA";
+
+  $("panelText").innerHTML=
+    "Conseguiste <b style='color:#d1a3ff'>"+score+
+    " puntos</b>.<br>Llegaste al nivel <b>"+level+
+    "</b>.<br>"+(newRecord?"¡Superaste tu récord!":"¡Intenta llegar más lejos!");
+
+  $("startBtn").textContent="VOLVER A JUGAR";
+  $("menuMotion").textContent=motionEnabled
+    ?"MOVIMIENTO ACTIVADO"
+    :"ACTIVAR MOVIMIENTO DEL CELULAR";
+
+  $("overlay").classList.remove("hidden");
+}
+
+function update(dt){
+  // DIFICULTAD PROGRESIVA
+  level=Math.min(20,1+Math.floor(score/100));
+
+  let movement=0;
+
+  if(keys.left)movement-=1;
+  if(keys.right)movement+=1;
+
+  if(motionEnabled){
+    movement+=tiltValue;
+  }
+
+  movement=Math.max(-1,Math.min(1,movement));
+
+  player.x+=movement*player.speed*dt;
+  player.x=Math.max(18,Math.min(W-18,player.x));
+
+  meteorTimer+=dt;
+  starTimer+=dt;
+
+  // Más meteoritos y mayor velocidad con cada nivel
+  const meteorInterval=Math.max(.22,.95-level*.045);
+
+  if(meteorTimer>=meteorInterval){
+    spawnMeteor();
+    meteorTimer=0;
+  }
+
+  if(starTimer>=Math.max(.9,1.6-level*.025)){
+    spawnStar();
+    starTimer=0;
+  }
+
+  meteors.forEach(m=>{
+    m.y+=m.speed*dt;
+    m.rotation+=dt;
+  });
+
+  stars.forEach(s=>{
+    s.y+=s.speed*dt;
+    s.rotation+=dt*2;
+  });
+
+  // COLISIONES
+  for(const m of meteors){
+    const dx=player.x-m.x;
+    const dy=player.y-m.y;
+    const distance=Math.sqrt(dx*dx+dy*dy);
+
+    if(distance<player.radius+m.radius*.8){
+      addParticles(player.x,player.y,"#b66bff");
+      gameOver();
+      return;
+    }
+  }
+
+  // RECOGER ESTRELLAS
+  stars=stars.filter(s=>{
+    const dx=player.x-s.x;
+    const dy=player.y-s.y;
+
+    if(Math.sqrt(dx*dx+dy*dy)<24){
+      score+=25;
+      addParticles(s.x,s.y,"#ffe58a");
+      return false;
+    }
+    return true;
+  });
+
+  score+=Math.floor(dt*8);
+  updateStats();
+
+  meteors=meteors.filter(m=>m.y<H+40);
+  stars=stars.filter(s=>s.y<H+30);
+}
+
+function loop(time){
+  if(!running)return;
+
+  const dt=Math.min((time-lastTime)/1000,.035);
+  lastTime=time;
+
+  background(dt);
+  update(dt);
+
+  meteors.forEach(drawMeteor);
+  stars.forEach(drawStar);
+  updateParticles(dt);
+
+  if(running){
+    drawPlayer();
+    animationId=requestAnimationFrame(loop);
+  }
+}
+
+function startGame(){
+  cancelAnimationFrame(animationId);
+  resetGame();
+
+  saved.games++;
+  saveProgress();
+
+  $("overlay").classList.add("hidden");
+
+  running=true;
+  lastTime=performance.now();
+
+  animationId=requestAnimationFrame(loop);
+}
+
+// CONTROL POR MOVIMIENTO
+function handleOrientation(event){
+  if(!motionEnabled || event.gamma===null)return;
+
+  const difference=event.gamma-tiltCenter;
+
+  if(Math.abs(difference)<3){
+    tiltValue=0;
+  }else{
+    tiltValue=Math.max(-1,Math.min(1,difference/22));
+  }
+}
+
+async function activateMotion(){
+  if(!("DeviceOrientationEvent" in window)){
+    alert("Tu dispositivo no permite control por movimiento. Usa los botones.");
+    return;
+  }
+
+  try{
+    if(typeof DeviceOrientationEvent.requestPermission==="function"){
+      const permission=await DeviceOrientationEvent.requestPermission();
+
+      if(permission!=="granted"){
+        alert("No se concedió permiso para usar el movimiento.");
+        return;
+      }
+    }
+
+    window.addEventListener("deviceorientation",handleOrientation);
+
+    // Se calibra la posición actual del celular
+    motionEnabled=true;
+    tiltCenter=0;
+    tiltValue=0;
+
+    $("motionBtn").textContent="MOVIMIENTO ACTIVADO ✓";
+    $("motionBtn").classList.add("active");
+    $("menuMotion").textContent="MOVIMIENTO ACTIVADO ✓";
+
+  }catch(e){
+    alert("No se pudo activar el sensor. Comprueba los permisos del navegador.");
+  }
+}
+
+$("motionBtn").addEventListener("click",activateMotion);
+$("menuMotion").addEventListener("click",activateMotion);
+$("startBtn").addEventListener("click",startGame);
+
+// TECLADO
+window.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
+    keys.left=true;
+    e.preventDefault();
+  }
+
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
+    keys.right=true;
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+});
+
+// BOTONES TÁCTILES
+function holdButton(id,direction){
+  const btn=$(id);
+
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[direction]=true;
+    btn.setPointerCapture(e.pointerId);
+  });
+
+  const stop=e=>{
+    e.preventDefault();
+    keys[direction]=false;
+  };
+
+  btn.addEventListener("pointerup",stop);
+  btn.addEventListener("pointercancel",stop);
+  btn.addEventListener("lostpointercapture",()=>{
+    keys[direction]=false;
+  });
+}
+
+holdButton("leftBtn","left");
+holdButton("rightBtn","right");
+
+resetGame();
+background(0);
+drawPlayer();
+</script>
+
+</body>
+</html>
