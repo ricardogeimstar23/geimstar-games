@@ -4,325 +4,396 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080713">
 <title>SPACE BALL | GEIMSTAR</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
 
-* {
+*{
   box-sizing:border-box;
   margin:0;
   padding:0;
   -webkit-tap-highlight-color:transparent;
 }
 
-body {
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
   background:#070710;
   color:white;
   font-family:Inter,sans-serif;
-  min-height:100vh;
 }
 
-button {font-family:inherit;cursor:pointer;}
+button{font-family:inherit;cursor:pointer;}
 
-header {
-  height:65px;
-  padding:0 6%;
+.app{
+  width:100%;
+  height:100dvh;
+  max-width:750px;
+  margin:auto;
+}
+
+.game-screen{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  height:100%;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow:hidden;
+  border:1px solid #9452ff80;
+  border-radius:18px;
+}
+
+/* FONDO ESPACIAL */
+.canvas-box{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#080a1a;
+  pointer-events:none;
+}
+
+canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+/* INTERFAZ */
+.topbar,.heading,.stats,.progress,.zone-label,.bottom{
+  position:relative;
+  z-index:2;
+}
+
+.topbar{
+  flex-shrink:0;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid #ffffff12;
-  background:#080811;
+  min-height:38px;
 }
 
-.logo {
+.logo{
   font-family:Orbitron,sans-serif;
   font-size:17px;
   font-weight:900;
   letter-spacing:2px;
-  text-shadow:0 0 15px #a855ff;
+  text-shadow:0 0 12px #a855ff,0 0 28px #853dff;
 }
 
-.back {
+.home{
   color:#c9c5d8;
   text-decoration:none;
-  font-size:12px;
-  border:1px solid #ffffff20;
-  padding:9px 13px;
-  border-radius:8px;
-}
-
-.intro {
-  text-align:center;
-  padding:24px 15px 17px;
-}
-
-.intro small {
-  color:#ae79ff;
   font-size:10px;
-  letter-spacing:4px;
+  border:1px solid #ffffff30;
+  padding:9px 12px;
+  border-radius:8px;
+  background:#09081799;
+}
+
+.heading{
+  flex-shrink:0;
+  text-align:center;
+  padding:3px 0 5px;
+}
+
+.heading small{
+  font-size:9px;
+  color:#ae79ff;
   font-weight:800;
+  letter-spacing:4px;
 }
 
-.intro h1 {
+.heading h1{
   font-family:Orbitron,sans-serif;
-  font-size:clamp(28px,7vw,47px);
+  font-size:clamp(23px,6vw,36px);
   letter-spacing:3px;
-  margin-top:8px;
-  text-shadow:0 0 15px #984bff,0 0 40px #7131c9;
+  margin-top:5px;
+  text-shadow:0 0 15px #984bff,0 0 35px #7131c9;
 }
 
-.intro p {
-  color:#9995ad;
-  font-size:12px;
-  margin-top:9px;
+.heading p{
+  color:#aaa3bd;
+  font-size:10px;
+  margin-top:5px;
 }
 
-.game-wrapper {
-  width:min(92%,540px);
-  margin:auto;
-}
-
-.stats {
+.stats{
+  flex-shrink:0;
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:9px;
-  margin-bottom:10px;
+  gap:7px;
 }
 
-.stat {
-  background:#121221;
-  border:1px solid #ffffff12;
-  border-radius:10px;
-  padding:11px 5px;
+.stat{
+  position:relative;
+  background:#100d20b8;
+  border:1px solid #a66aff45;
+  border-radius:12px;
+  padding:10px 3px;
   text-align:center;
+  backdrop-filter:blur(5px);
 }
 
-.stat span {
+.stat span{
   display:block;
-  color:#89859e;
-  font-size:9px;
-  letter-spacing:1px;
+  color:#aaa1bd;
+  font-size:8px;
+  letter-spacing:1.3px;
   margin-bottom:5px;
 }
 
-.stat strong {
+.stat strong{
   font-family:Orbitron,sans-serif;
   font-size:16px;
 }
 
-.canvas-box {
-  position:relative;
-  width:100%;
-  aspect-ratio:4/5;
-  max-height:590px;
-  border:1px solid #9452ff70;
-  border-radius:15px;
+.progress{
+  flex-shrink:0;
+  height:5px;
+  background:#ffffff20;
+  border-radius:20px;
   overflow:hidden;
-  background:#080a1a;
-  box-shadow:0 0 25px #782cff20;
 }
 
-canvas {
-  display:block;
-  width:100%;
+.progress-fill{
+  width:0%;
   height:100%;
-  touch-action:none;
+  background:linear-gradient(90deg,#7738e8,#d7a5ff);
+  box-shadow:0 0 12px #a855ff;
+  transition:width .2s;
 }
 
-.overlay {
+.zone-label{
+  flex-shrink:0;
+  text-align:center;
+  color:#a99abf;
+  font-size:9px;
+  letter-spacing:4px;
+  text-shadow:0 0 8px #a855ff;
+}
+
+/* CONTROLES INVISIBLES */
+.bottom{
+  margin-top:auto;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding-bottom:8px;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.controls.hidden{
+  display:none;
+}
+
+.control-btn{
+  height:53px;
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:transparent;
+  font-size:0;
+  opacity:0;
+  box-shadow:none;
+  outline:none;
+  touch-action:none;
+  user-select:none;
+}
+
+/* INDICACIÓN TEMPORAL */
+.controls.show-hint .control-btn{
+  opacity:1;
+  color:#d9c2ff;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+  background:#100d20d9;
+  border:1px solid #a66aff70;
+  box-shadow:0 0 15px #a855ff25;
+}
+
+.controls.show-hint #leftBtn::before{
+  content:"← IZQUIERDA";
+}
+
+.controls.show-hint #rightBtn::before{
+  content:"DERECHA →";
+}
+
+.save-info{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 12px;
+  background:#100d20b8;
+  border:1px solid #a66aff35;
+  border-radius:10px;
+  font-size:9px;
+  color:#b4a9c8;
+  backdrop-filter:blur(5px);
+}
+
+.save-info b{
+  color:#d6b5ff;
+  font-family:Orbitron,sans-serif;
+}
+
+/* MENÚ */
+.overlay{
   position:absolute;
   inset:0;
+  z-index:5;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:17px;
+  padding:18px;
   background:#070714c9;
-  backdrop-filter:blur(7px);
-  z-index:3;
+  backdrop-filter:blur(9px);
 }
 
-.overlay.hidden {display:none;}
+.overlay.hidden{
+  display:none;
+}
 
-.panel {
+.panel{
   width:100%;
-  max-width:310px;
+  max-width:320px;
   text-align:center;
   padding:23px 17px;
-  background:linear-gradient(145deg,#1a1430,#0e1020);
-  border:1px solid #9a59ff70;
-  border-radius:16px;
-  box-shadow:0 0 40px #7b35ff22;
+  background:linear-gradient(145deg,#211638,#0e1020);
+  border:1px solid #a45aff90;
+  border-radius:18px;
+  box-shadow:0 0 40px #7b35ff35;
 }
 
-.ball-icon {
-  width:65px;
-  height:65px;
-  margin:0 auto 15px;
+.ball-icon{
+  width:62px;
+  height:62px;
+  margin:0 auto 14px;
   border-radius:50%;
   background:radial-gradient(circle at 30% 25%,#fff,#b9a1ff 12%,#873dff 42%,#28105d 75%);
   box-shadow:0 0 20px #a45aff,0 0 50px #7b35ff80;
   animation:float 2s ease-in-out infinite;
 }
 
-@keyframes float {
-  50% {transform:translateY(-7px);}
+@keyframes float{
+  50%{transform:translateY(-7px);}
 }
 
-.panel h2 {
+.panel h2{
   font-family:Orbitron,sans-serif;
   font-size:19px;
   margin-bottom:10px;
 }
 
-.panel p {
-  color:#aaa5bd;
-  font-size:12px;
+.panel p{
+  color:#b4acc5;
+  font-size:11px;
   line-height:1.7;
 }
 
-.instructions {
+.instructions{
   display:flex;
   justify-content:center;
   gap:8px;
   margin:15px 0;
 }
 
-.instruction {
+.instruction{
   flex:1;
-  padding:9px 4px;
+  padding:10px 4px;
   background:#ffffff0b;
+  border:1px solid #ffffff10;
   border-radius:9px;
   font-size:9px;
   color:#c8c1dc;
 }
 
-.instruction b {
+.instruction b{
   display:block;
   font-size:17px;
   margin-bottom:5px;
 }
 
-.main-btn {
+.main-btn,.secondary-btn{
   width:100%;
-  border:none;
-  border-radius:9px;
+  border-radius:10px;
   padding:13px;
-  color:white;
+  font-size:10px;
   font-weight:800;
-  font-size:11px;
-  letter-spacing:1px;
+  letter-spacing:.6px;
+}
+
+.main-btn{
+  border:none;
+  color:white;
   background:linear-gradient(100deg,#7738e8,#a44cff);
   box-shadow:0 0 20px #873dff55;
 }
 
-.secondary-btn {
-  width:100%;
-  border:1px solid #a855ff60;
-  border-radius:9px;
-  padding:12px;
+.secondary-btn{
+  border:1px solid #a855ff70;
   color:#d9c2ff;
   background:#ffffff08;
-  font-weight:700;
-  font-size:11px;
   margin-top:9px;
 }
 
-.controls {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  margin-top:12px;
+.secondary-btn.hidden{
+  display:none;
 }
 
-.control-btn {
-  padding:14px;
-  border:1px solid #ffffff18;
-  border-radius:10px;
-  background:#151426;
-  color:white;
-  font-size:20px;
-  touch-action:none;
-  user-select:none;
+@media(max-height:700px){
+  .game-screen{padding:8px;gap:7px;}
+  .heading{padding:0;}
+  .heading p{display:none;}
+  .stat{padding:7px 3px;}
+  .control-btn{height:43px;}
+  .save-info{padding:7px 10px;}
+  .panel{padding:17px;}
+  .ball-icon{width:48px;height:48px;}
+  .instructions{margin:10px 0;}
 }
 
-.control-btn:active {
-  background:#6e35b7;
-}
-
-.motion-btn {
-  width:100%;
-  margin-top:10px;
-  border:1px solid #9a59ff70;
-  border-radius:10px;
-  padding:12px;
-  color:#d9c2ff;
-  background:#171126;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:.5px;
-}
-
-.motion-btn.active {
-  background:#44236e;
-  color:white;
-  border-color:#bd8aff;
-  box-shadow:0 0 15px #873dff30;
-}
-
-.save-info {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  padding:12px;
-  margin-top:12px;
-  background:#11111e;
-  border:1px solid #ffffff10;
-  border-radius:9px;
-  font-size:10px;
-  color:#918ca5;
-}
-
-.save-info b {color:#d6b5ff;}
-
-.help {
-  text-align:center;
-  color:#858198;
-  font-size:11px;
-  margin:13px 0 28px;
-  line-height:1.6;
-}
-
-footer {
-  text-align:center;
-  border-top:1px solid #ffffff10;
-  padding:23px;
-  font-size:10px;
-  color:#686478;
-  letter-spacing:2px;
-}
-
-footer b {
-  color:#b078ff;
-  font-family:Orbitron,sans-serif;
+@media(min-width:600px){
+  .game-screen{padding:17px;gap:12px;}
+  .control-btn{height:60px;}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
+<main class="game-screen">
 
-<header>
-  <div class="logo">GEIMSTAR</div>
-  <a class="back" href="index.html">← INICIO</a>
-</header>
+  <div class="canvas-box">
+    <canvas id="game"></canvas>
+  </div>
 
-<section class="intro">
-  <small>GEIMSTAR ARCADE</small>
-  <h1>SPACE BALL</h1>
-  <p>Esquiva. Sobrevive. Consigue el récord.</p>
-</section>
+  <div class="topbar">
+    <div class="logo">GEIMSTAR</div>
+    <a class="home" href="index.html">← INICIO</a>
+  </div>
 
-<main class="game-wrapper">
+  <section class="heading">
+    <small>G E I M S T A R&nbsp; A R C A D E</small>
+    <h1>SPACE BALL</h1>
+    <p>ESQUIVA · SOBREVIVE · EVOLUCIONA</p>
+  </section>
 
   <section class="stats">
     <div class="stat">
@@ -339,128 +410,109 @@ footer b {
     </div>
   </section>
 
-  <div class="canvas-box">
-    <canvas id="game"></canvas>
+  <div class="progress">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
 
-    <div class="overlay" id="overlay">
-      <div class="panel">
-        <div class="ball-icon"></div>
-        <h2 id="panelTitle">SPACE BALL</h2>
-        <p id="panelText">
-          Inclina tu celular para mover la esfera.
-          Esquiva meteoritos y recoge estrellas.
-        </p>
+  <div class="zone-label">ZONA DE SUPERVIVENCIA</div>
 
-        <div class="instructions">
-          <div class="instruction">
-            <b>↔</b>
-            INCLINA
-          </div>
-          <div class="instruction">
-            <b>◀ ▶</b>
-            BOTONES
-          </div>
+  <section class="bottom">
+    <div class="controls" id="controls">
+      <button class="control-btn" id="leftBtn" aria-label="Mover izquierda"></button>
+      <button class="control-btn" id="rightBtn" aria-label="Mover derecha"></button>
+    </div>
+
+    <div class="save-info">
+      <span>RÉCORD PERSONAL: <b id="recordBottom">0</b></span>
+      <span>PARTIDAS: <b id="games">0</b></span>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="ball-icon"></div>
+      <h2 id="panelTitle">SPACE BALL</h2>
+      <p id="panelText">
+        Sobrevive en el espacio.
+        Esquiva meteoritos y recoge estrellas
+        para conseguir el mayor récord.
+      </p>
+
+      <div class="instructions">
+        <div class="instruction">
+          <b>◁</b>
+          IZQUIERDA
         </div>
-
-        <button class="main-btn" id="startBtn">
-          COMENZAR PARTIDA
-        </button>
-
-        <button class="secondary-btn" id="menuMotion">
-          ACTIVAR MOVIMIENTO DEL CELULAR
-        </button>
+        <div class="instruction">
+          <b>▷</b>
+          DERECHA
+        </div>
       </div>
+
+      <button class="main-btn" id="startBtn">
+        COMENZAR PARTIDA
+      </button>
+
+      <button class="secondary-btn hidden" id="menuMotion">
+        ACTIVAR CONTROL POR MOVIMIENTO
+      </button>
     </div>
   </div>
 
-  <div class="controls">
-    <button class="control-btn" id="leftBtn">◀</button>
-    <button class="control-btn" id="rightBtn">▶</button>
-  </div>
-
-  <button class="motion-btn" id="motionBtn">
-    ACTIVAR CONTROL POR MOVIMIENTO
-  </button>
-
-  <div class="save-info">
-    <span>MEJOR NIVEL: <b id="bestLevel">1</b></span>
-    <span>PARTIDAS: <b id="games">0</b></span>
-  </div>
-
-  <p class="help">
-    Inclina tu celular o mantén presionados los botones.<br>
-    Los meteoritos se vuelven más rápidos en cada nivel.
-  </p>
-
 </main>
-
-<footer>
-  POWERED BY <b>GEIMSTAR</b> · SPACE BALL
-</footer>
+</div>
 
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+const W=400,H=800;
 
-const W = 400;
-const H = 500;
+function resizeCanvas(){
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
 
-canvas.width = W;
-canvas.height = H;
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(rect.height*dpr);
 
-let saved = {
-  record: 0,
-  bestLevel: 1,
-  games: 0
-};
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+}
 
-try {
-  const data = JSON.parse(localStorage.getItem("geimstarSpaceBall"));
-  if (data) {
-    saved.record = Number(data.record) || 0;
-    saved.bestLevel = Number(data.bestLevel) || 1;
-    saved.games = Number(data.games) || 0;
+let saved={record:0,bestLevel:1,games:0};
+
+try{
+  const data=JSON.parse(localStorage.getItem("geimstarSpaceBall"));
+  if(data){
+    saved.record=Number(data.record)||0;
+    saved.bestLevel=Number(data.bestLevel)||1;
+    saved.games=Number(data.games)||0;
   }
-} catch(e) {}
+}catch(e){}
 
-function saveProgress() {
-  try {
-    localStorage.setItem("geimstarSpaceBall", JSON.stringify(saved));
-  } catch(e) {}
+function saveProgress(){
+  try{
+    localStorage.setItem("geimstarSpaceBall",JSON.stringify(saved));
+  }catch(e){}
   updateUI();
 }
 
-function updateUI() {
-  $("record").textContent = saved.record;
-  $("bestLevel").textContent = saved.bestLevel;
-  $("games").textContent = saved.games;
+function updateUI(){
+  $("record").textContent=saved.record;
+  $("recordBottom").textContent=saved.record;
+  $("games").textContent=saved.games;
 }
-
 updateUI();
 
-let player;
-let meteors = [];
-let stars = [];
-let particles = [];
-let backgroundStars = [];
+let player,meteors=[],stars=[],particles=[],backgroundStars=[];
+let score=0,scoreFloat=0,level=1;
+let running=false,animationId=null,lastTime=0;
+let meteorTimer=0,starTimer=0;
+let keys={left:false,right:false};
+let motionEnabled=false,tiltValue=0,tiltCenter=null;
+let hintTimer=null;
 
-let score = 0;
-let level = 1;
-let running = false;
-let animationId = null;
-let lastTime = 0;
-let meteorTimer = 0;
-let starTimer = 0;
-
-let keys = {left:false,right:false};
-
-let motionEnabled = false;
-let tiltValue = 0;
-let tiltCenter = 0;
-
-for(let i=0;i<85;i++){
+for(let i=0;i<110;i++){
   backgroundStars.push({
     x:Math.random()*W,
     y:Math.random()*H,
@@ -485,8 +537,9 @@ function background(dt){
   ctx.fillStyle="#080a1a";
   ctx.fillRect(0,0,W,H);
 
-  const g=ctx.createRadialGradient(200,250,10,200,250,350);
+  const g=ctx.createRadialGradient(200,400,10,200,400,550);
   g.addColorStop(0,"#17103a");
+  g.addColorStop(.6,"#0e0a27");
   g.addColorStop(1,"#080a1a");
   ctx.fillStyle=g;
   ctx.fillRect(0,0,W,H);
@@ -500,18 +553,15 @@ function background(dt){
     ctx.globalAlpha=s.alpha;
     circle(s.x,s.y,s.size,"#c5b8ff",4);
   });
-
   ctx.globalAlpha=1;
 }
 
 function drawPlayer(){
-  const x=player.x;
-  const y=player.y;
+  const x=player.x,y=player.y;
 
   const aura=ctx.createRadialGradient(x,y,2,x,y,42);
   aura.addColorStop(0,"#b87aff70");
   aura.addColorStop(1,"#813cff00");
-
   ctx.fillStyle=aura;
   ctx.beginPath();
   ctx.arc(x,y,42,0,Math.PI*2);
@@ -540,7 +590,6 @@ function drawMeteor(m){
   ctx.save();
   ctx.translate(m.x,m.y);
   ctx.rotate(m.rotation);
-
   ctx.shadowColor="#ff6d65";
   ctx.shadowBlur=16;
 
@@ -551,16 +600,13 @@ function drawMeteor(m){
 
   ctx.fillStyle=g;
   ctx.beginPath();
-
   for(let i=0;i<9;i++){
     const a=i*Math.PI*2/9;
     const r=m.radius*(i%2===0?1:.8);
-    const x=Math.cos(a)*r;
-    const y=Math.sin(a)*r;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(i===0)ctx.moveTo(x,y);
     else ctx.lineTo(x,y);
   }
-
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -578,8 +624,7 @@ function drawStar(s){
   for(let i=0;i<10;i++){
     const a=i*Math.PI/5-Math.PI/2;
     const r=i%2===0?10:4;
-    const x=Math.cos(a)*r;
-    const y=Math.sin(a)*r;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
     if(i===0)ctx.moveTo(x,y);
     else ctx.lineTo(x,y);
   }
@@ -590,11 +635,11 @@ function drawStar(s){
 }
 
 function addParticles(x,y,color){
-  for(let i=0;i<9;i++){
+  for(let i=0;i<12;i++){
     particles.push({
       x,y,
-      vx:(Math.random()-.5)*160,
-      vy:(Math.random()-.5)*160,
+      vx:(Math.random()-.5)*180,
+      vy:(Math.random()-.5)*180,
       life:.5,
       color
     });
@@ -614,33 +659,30 @@ function updateParticles(dt){
     ctx.globalAlpha=Math.max(0,p.life*2);
     circle(p.x,p.y,3,p.color,8);
   });
-
   ctx.globalAlpha=1;
 }
 
 function resetGame(){
-  player={x:W/2,y:H-65,radius:13,speed:270};
-
+  player={x:W/2,y:H-115,radius:13,speed:270};
   meteors=[];
   stars=[];
   particles=[];
-
   score=0;
+  scoreFloat=0;
   level=1;
   meteorTimer=0;
   starTimer=0;
-
   updateStats();
 }
 
 function updateStats(){
   $("score").textContent=score;
   $("level").textContent=level;
+  $("progressFill").style.width=(score%100)+"%";
 }
 
 function spawnMeteor(){
   const r=12+Math.random()*9;
-
   meteors.push({
     x:r+Math.random()*(W-r*2),
     y:-30,
@@ -664,52 +706,38 @@ function gameOver(){
   cancelAnimationFrame(animationId);
 
   const newRecord=score>saved.record;
-
   saved.record=Math.max(saved.record,score);
   saved.bestLevel=Math.max(saved.bestLevel,level);
-
   saveProgress();
 
-  $("panelTitle").textContent=
-    newRecord?"¡NUEVO RÉCORD!":"FIN DE LA PARTIDA";
-
+  $("panelTitle").textContent=newRecord?"¡NUEVO RÉCORD!":"FIN DE LA PARTIDA";
   $("panelText").innerHTML=
-    "Conseguiste <b style='color:#d1a3ff'>"+score+
-    " puntos</b>.<br>Llegaste al nivel <b>"+level+
-    "</b>.<br>"+(newRecord?"¡Superaste tu récord!":"¡Intenta llegar más lejos!");
+    "CONSEGUISTE <b style='color:#d1a3ff'>"+score+
+    " PUNTOS</b><br>LLEGASTE AL NIVEL <b>"+level+
+    "</b><br><br>"+
+    (newRecord?"¡SUPERASTE TU RÉCORD!":"¡INTENTA LLEGAR MÁS LEJOS!");
 
   $("startBtn").textContent="VOLVER A JUGAR";
-  $("menuMotion").textContent=motionEnabled
-    ?"MOVIMIENTO ACTIVADO"
-    :"ACTIVAR MOVIMIENTO DEL CELULAR";
-
+  $("menuMotion").classList.remove("hidden");
   $("overlay").classList.remove("hidden");
 }
 
 function update(dt){
-  // DIFICULTAD PROGRESIVA
   level=Math.min(20,1+Math.floor(score/100));
 
   let movement=0;
-
   if(keys.left)movement-=1;
   if(keys.right)movement+=1;
-
-  if(motionEnabled){
-    movement+=tiltValue;
-  }
+  if(motionEnabled)movement+=tiltValue;
 
   movement=Math.max(-1,Math.min(1,movement));
-
   player.x+=movement*player.speed*dt;
   player.x=Math.max(18,Math.min(W-18,player.x));
 
   meteorTimer+=dt;
   starTimer+=dt;
 
-  // Más meteoritos y mayor velocidad con cada nivel
   const meteorInterval=Math.max(.22,.95-level*.045);
-
   if(meteorTimer>=meteorInterval){
     spawnMeteor();
     meteorTimer=0;
@@ -730,24 +758,17 @@ function update(dt){
     s.rotation+=dt*2;
   });
 
-  // COLISIONES
   for(const m of meteors){
-    const dx=player.x-m.x;
-    const dy=player.y-m.y;
-    const distance=Math.sqrt(dx*dx+dy*dy);
-
-    if(distance<player.radius+m.radius*.8){
+    const dx=player.x-m.x,dy=player.y-m.y;
+    if(Math.sqrt(dx*dx+dy*dy)<player.radius+m.radius*.8){
       addParticles(player.x,player.y,"#b66bff");
       gameOver();
       return;
     }
   }
 
-  // RECOGER ESTRELLAS
   stars=stars.filter(s=>{
-    const dx=player.x-s.x;
-    const dy=player.y-s.y;
-
+    const dx=player.x-s.x,dy=player.y-s.y;
     if(Math.sqrt(dx*dx+dy*dy)<24){
       score+=25;
       addParticles(s.x,s.y,"#ffe58a");
@@ -756,22 +777,25 @@ function update(dt){
     return true;
   });
 
-  score+=Math.floor(dt*8);
-  updateStats();
+  scoreFloat+=dt*8;
+  if(scoreFloat>=1){
+    const extra=Math.floor(scoreFloat);
+    score+=extra;
+    scoreFloat-=extra;
+  }
 
+  updateStats();
   meteors=meteors.filter(m=>m.y<H+40);
   stars=stars.filter(s=>s.y<H+30);
 }
 
 function loop(time){
   if(!running)return;
-
   const dt=Math.min((time-lastTime)/1000,.035);
   lastTime=time;
 
   background(dt);
   update(dt);
-
   meteors.forEach(drawMeteor);
   stars.forEach(drawStar);
   updateParticles(dt);
@@ -790,69 +814,90 @@ function startGame(){
   saveProgress();
 
   $("overlay").classList.add("hidden");
+  $("menuMotion").classList.add("hidden");
+
+  clearTimeout(hintTimer);
+  $("controls").classList.remove("show-hint");
+
+  if(!motionEnabled){
+    $("controls").classList.remove("hidden");
+    $("controls").classList.add("show-hint");
+
+    hintTimer=setTimeout(()=>{
+      $("controls").classList.remove("show-hint");
+    },2500);
+  }else{
+    $("controls").classList.add("hidden");
+  }
 
   running=true;
   lastTime=performance.now();
-
   animationId=requestAnimationFrame(loop);
 }
 
-// CONTROL POR MOVIMIENTO
+/* MOVIMIENTO DEL CELULAR */
 function handleOrientation(event){
-  if(!motionEnabled || event.gamma===null)return;
+  if(!motionEnabled||event.gamma===null)return;
+
+  if(tiltCenter===null){
+    tiltCenter=event.gamma;
+    return;
+  }
 
   const difference=event.gamma-tiltCenter;
-
-  if(Math.abs(difference)<3){
-    tiltValue=0;
-  }else{
-    tiltValue=Math.max(-1,Math.min(1,difference/22));
-  }
+  tiltValue=Math.abs(difference)<2.5
+    ?0
+    :Math.max(-1,Math.min(1,difference/24));
 }
 
 async function activateMotion(){
+  if(motionEnabled){
+    motionEnabled=false;
+    tiltValue=0;
+    tiltCenter=null;
+    window.removeEventListener("deviceorientation",handleOrientation);
+    $("menuMotion").textContent="ACTIVAR CONTROL POR MOVIMIENTO";
+    return;
+  }
+
   if(!("DeviceOrientationEvent" in window)){
-    alert("Tu dispositivo no permite control por movimiento. Usa los botones.");
+    alert("Tu dispositivo no permite control por movimiento.");
     return;
   }
 
   try{
     if(typeof DeviceOrientationEvent.requestPermission==="function"){
       const permission=await DeviceOrientationEvent.requestPermission();
-
       if(permission!=="granted"){
         alert("No se concedió permiso para usar el movimiento.");
         return;
       }
     }
 
-    window.addEventListener("deviceorientation",handleOrientation);
-
-    // Se calibra la posición actual del celular
-    motionEnabled=true;
-    tiltCenter=0;
+    tiltCenter=null;
     tiltValue=0;
+    motionEnabled=true;
 
-    $("motionBtn").textContent="MOVIMIENTO ACTIVADO ✓";
-    $("motionBtn").classList.add("active");
+    window.addEventListener("deviceorientation",handleOrientation);
     $("menuMotion").textContent="MOVIMIENTO ACTIVADO ✓";
+
+    $("controls").classList.add("hidden");
+    $("controls").classList.remove("show-hint");
 
   }catch(e){
     alert("No se pudo activar el sensor. Comprueba los permisos del navegador.");
   }
 }
 
-$("motionBtn").addEventListener("click",activateMotion);
 $("menuMotion").addEventListener("click",activateMotion);
 $("startBtn").addEventListener("click",startGame);
 
-// TECLADO
+/* TECLADO */
 window.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){
     keys.left=true;
     e.preventDefault();
   }
-
   if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){
     keys.right=true;
     e.preventDefault();
@@ -864,7 +909,12 @@ window.addEventListener("keyup",e=>{
   if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
 });
 
-// BOTONES TÁCTILES
+window.addEventListener("blur",()=>{
+  keys.left=false;
+  keys.right=false;
+});
+
+/* ZONAS TÁCTILES */
 function holdButton(id,direction){
   const btn=$(id);
 
@@ -889,10 +939,13 @@ function holdButton(id,direction){
 holdButton("leftBtn","left");
 holdButton("rightBtn","right");
 
+/* INICIO */
+resizeCanvas();
+window.addEventListener("resize",resizeCanvas);
+
 resetGame();
 background(0);
 drawPlayer();
 </script>
-
 </body>
 </html>
