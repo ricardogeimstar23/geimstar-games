@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -181,20 +180,22 @@ canvas{
   text-shadow:0 0 8px #a855ff;
 }
 
-/* CONTROLES INVISIBLES */
+/* CONTROLES GRANDES E INVISIBLES */
 .bottom{
+  position:relative;
+  z-index:3;
   margin-top:auto;
   flex-shrink:0;
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-  padding-bottom:8px;
+  width:100%;
+  padding-bottom:4px;
 }
 
 .controls{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:12px;
+  gap:8px;
+  width:100%;
+  height:clamp(120px,19vh,190px);
 }
 
 .controls.hidden{
@@ -202,9 +203,11 @@ canvas{
 }
 
 .control-btn{
-  height:53px;
-  border:1px solid transparent;
-  border-radius:12px;
+  width:100%;
+  height:100%;
+  min-width:0;
+  border:1px solid rgba(0,0,0,.65);
+  border-radius:14px;
   background:transparent;
   color:transparent;
   font-size:0;
@@ -213,16 +216,17 @@ canvas{
   outline:none;
   touch-action:none;
   user-select:none;
+  -webkit-user-select:none;
 }
 
-/* INDICACIÓN TEMPORAL */
+/* INDICACIÓN TEMPORAL AL COMENZAR */
 .controls.show-hint .control-btn{
   opacity:1;
   color:#d9c2ff;
-  font-size:9px;
+  font-size:10px;
   font-weight:800;
   letter-spacing:1px;
-  background:#100d20d9;
+  background:#100d20b8;
   border:1px solid #a66aff70;
   box-shadow:0 0 15px #a855ff25;
 }
@@ -233,24 +237,6 @@ canvas{
 
 .controls.show-hint #rightBtn::before{
   content:"DERECHA →";
-}
-
-.save-info{
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  padding:10px 12px;
-  background:#100d20b8;
-  border:1px solid #a66aff35;
-  border-radius:10px;
-  font-size:9px;
-  color:#b4a9c8;
-  backdrop-filter:blur(5px);
-}
-
-.save-info b{
-  color:#d6b5ff;
-  font-family:Orbitron,sans-serif;
 }
 
 /* MENÚ */
@@ -362,8 +348,7 @@ canvas{
   .heading{padding:0;}
   .heading p{display:none;}
   .stat{padding:7px 3px;}
-  .control-btn{height:43px;}
-  .save-info{padding:7px 10px;}
+  .controls{height:clamp(105px,18vh,145px);}
   .panel{padding:17px;}
   .ball-icon{width:48px;height:48px;}
   .instructions{margin:10px 0;}
@@ -371,7 +356,7 @@ canvas{
 
 @media(min-width:600px){
   .game-screen{padding:17px;gap:12px;}
-  .control-btn{height:60px;}
+  .controls{height:160px;}
 }
 </style>
 </head>
@@ -420,11 +405,6 @@ canvas{
     <div class="controls" id="controls">
       <button class="control-btn" id="leftBtn" aria-label="Mover izquierda"></button>
       <button class="control-btn" id="rightBtn" aria-label="Mover derecha"></button>
-    </div>
-
-    <div class="save-info">
-      <span>RÉCORD PERSONAL: <b id="recordBottom">0</b></span>
-      <span>PARTIDAS: <b id="games">0</b></span>
     </div>
   </section>
 
@@ -499,8 +479,6 @@ function saveProgress(){
 
 function updateUI(){
   $("record").textContent=saved.record;
-  $("recordBottom").textContent=saved.record;
-  $("games").textContent=saved.games;
 }
 updateUI();
 
@@ -663,7 +641,8 @@ function updateParticles(dt){
 }
 
 function resetGame(){
-  player={x:W/2,y:H-115,radius:13,speed:270};
+  /* La esfera queda por encima de las zonas táctiles */
+  player={x:W/2,y:H-190,radius:13,speed:270};
   meteors=[];
   stars=[];
   particles=[];
